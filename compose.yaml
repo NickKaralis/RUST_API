@@ -21,12 +21,10 @@ services:
     image: mongo:8.0
     restart: unless-stopped
     environment:
-      MONGODB_URI: ${MONGODB_URI}
-      MONGODB_DATABASE: portfolio
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ADMIN_USER:?set MONGO_ADMIN_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD:?set MONGO_ADMIN_PASSWORD}
     volumes:
-      - mongo_data_v2:/data/db
+      - mongo_data_v2:/data/db 
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 })"]
       interval: 5s

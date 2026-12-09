@@ -1,4 +1,6 @@
 use axum::response::Html; 
+use axum::Form;
+use serde::Deserialize; 
 // use argon2::{
     // password_hash::{PasswordHash, PasswordVerifier},
     // Argon2,
@@ -18,12 +20,19 @@ use axum::response::Html;
 
 const login_html: &str = include_str!("../../templates/login.html");
 
+// Declare structs for em password
+pub(crate) struct LoginPayload {
+    email: String,
+    password: String,
+}
+
+
 pub(crate) async fn login_page() -> Html<&'static str> { 
     Html(login_html)
 }
 
 
-pub(crate) async fn login() -> Html<&'static str> { 
+pub(crate) async fn login(Form(payload): Form<LoginPayload>) -> Html<&'static str> { 
     Html(login_html)
 }
 
