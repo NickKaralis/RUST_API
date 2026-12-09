@@ -1,11 +1,17 @@
 mod routes;
 use tokio::net::TcpListener;
 
-async fn main() {
-    let app = router::create_routes();
-
-    let listener = TcpListener::("127.0.0.1:3000").await.expect("Did not bind to port");
+#[tokio::main]
+async fn main() -> Result<(), std::io::Error> {
+    let addr = "127.0.0.1:8000";
+    let listener = TcpListener::bind(addr).await.map_err(|err| { 
+        std::io::Error::new(err.kind(), format!("Failed to bind to port {addr} : {err}"))
+    })?;
+    
+    let app = routes::create_routes();
     println!("Server running");
     axum::serve(listener, app).await.expect("Did not start");
+
+    Ok(())
 
 }
