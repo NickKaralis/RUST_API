@@ -1,6 +1,13 @@
-use mongodb::{bson::doc, options::ClientOptions, Client, Collection}; 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize};
+use mongodb::bson::{oid::ObjectId, DateTime};
 
+#[derive(Deserialize)]
+pub(crate) struct User { 
 
-#[derive(Debug, Deserialize, Serialize)]
-pub Struct 
+    pub(crate) id: ObjectId,
+    pub(crate) email_normalized: String,
+    pub(crate) password_hash: String,
+    pub(crate) role: String,
+    pub(crate) created_at: DateTime,
+
+}

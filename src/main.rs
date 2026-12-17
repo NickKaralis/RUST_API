@@ -1,6 +1,6 @@
 mod routes;
 mod db;
-mod states;
+mod state;
 mod handler;
 use tokio::net::TcpListener;
 

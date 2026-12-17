@@ -1,7 +1,7 @@
-use mongodb::Database
+use mongodb::Database;
 
-#[erive[clone]]
-pub(crate) Struct AppState { 
+#[derive(Clone)]
+pub(crate) struct AppState { 
     pub(crate) db: Database,
 
 }
