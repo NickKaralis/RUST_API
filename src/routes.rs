@@ -18,7 +18,7 @@ pub(crate) fn create_routes(state: AppState) -> Router {
         .route("/auth", get(auth::login_page).post(auth::login))
         .route("/verify_email", get(email_verification_page).post(verify_email))
         .route("/verification_success", get(verification_success))
-
+        .route("/create", get(auth::create_account).post(auth::create_account))
         // Payment
         // .route("/payment/{id}", get(pages::payment_page).post(pages::verify_payment))
         // .route("/payment_success/{id}", get(pages::payment_success))
