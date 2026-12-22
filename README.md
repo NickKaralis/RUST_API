@@ -4,6 +4,18 @@ docker compose cp src/migrations/001_init_schema.js mongo:/tmp/001_init_schema.j
 docker compose exec mongo mongosh --authenticationDatabase admin --username mongo_admin
 
 
-Migration inside mongosh
+Test* Migration inside mongosh
 load("/tmp/001_init_schema.js");
 db.getSiblingDB("portfolio").getCollectionNames();
+
+Run app: 
+Cargo run
+
+Test release mode: 
+cargo run --release
+
+enter mongo shell: 
+docker compose exec mongo mongosh -u mongo_admin --authenticationDatabase admin -p
+
+test connection; 
+nc -vz 127.0.0.1 27017

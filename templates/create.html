@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create account</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body class="auth-layout">
+
+    <main class="auth-container">
+
+        <a href="/" class="back-link">&larr; Back to dashboard</a>
+
+        <section class="card">
+
+            <h1>Create account.</h1>
+            <p class="description">Add a new user to the platform.</p>
+
+            <form action="/create" method="post" data-auth-form="create">
+
+                <div class="form-status"
+                     data-form-status
+                     role="status"
+                     hidden>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email address</label>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="user@example.com"
+                           autocomplete="off"
+                           maxlength="254"
+                           required>
+                </div>
+
+                <div class="field">
+
+                    <label for="password">Password</label>
+
+                    <div class="password-field">
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Create a password"
+                               autocomplete="new-password"
+                               aria-describedby="password-hint"
+                               minlength="15"
+                               maxlength="1024"
+                               required>
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-password-toggle="password"
+                                aria-pressed="false"
+                                hidden>
+                            Show
+                        </button>
+
+                    </div>
+
+                    <p class="field-hint" id="password-hint">
+                        Must contain at least 15 characters.
+                    </p>
+
+                </div>
+
+                <button type="submit" class="button button-full">
+                    Create account
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

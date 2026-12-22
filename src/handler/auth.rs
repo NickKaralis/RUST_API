@@ -6,7 +6,6 @@ use axum::{
 };
 use axum::Extension;
 use crate::jwt::Claims;
-use axum_extra::extract::cookie::CookieJar;
 
 use argon2::{
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
@@ -17,8 +16,8 @@ use serde::Deserialize;
 
 use crate::AppState;
 
-const login_html: &str = include_str!("../../templates/login.html");
-const create_html: &str = include_str!("../../templates/create.html");
+const LOGIN_HTML: &str = include_str!("../../templates/login.html");
+const CREATE_HTML: &str = include_str!("../../templates/create.html");
 // Declare structs for em password
 #[derive(Deserialize)]
 pub(crate) struct LoginPayload {
@@ -33,7 +32,7 @@ struct PasswordRecord {
 }
 
 pub(crate) async fn login_page() -> Html<&'static str> { 
-    Html(login_html)
+    Html(LOGIN_HTML)
 }
 pub(crate) async fn create_page(
     State(state): State<AppState>,
@@ -44,7 +43,7 @@ pub(crate) async fn create_page(
         return StatusCode::FORBIDDEN.into_response();
     }
 
-    Html(create_html).into_response()
+    Html(CREATE_HTML).into_response()
 }
     // let hash = users.find_one(doc! { "username": username }).projection(doc! { "password_hash": 1, "_id": 0 }).await?.map(|u| u.password_hash);
 

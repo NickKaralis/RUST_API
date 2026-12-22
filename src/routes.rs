@@ -3,6 +3,7 @@ use axum::{
     routing::get,
     middleware::from_fn_with_state,
 };
+use axum::http::header::CONTENT_TYPE;
 
 use crate::state::AppState;
 use crate::handler::auth;
@@ -17,7 +18,23 @@ pub(crate) fn create_routes(state: AppState) -> Router {
 
     // Public routes
     let public = Router::new()
-        .route("/auth", get(auth::login_page).post(auth::login));
+    .route("/auth", get(auth::login_page).post(auth::login))
+
+    // Static stylesheet
+    .route("/static/styles.css", get(|| async {
+        (
+            [(CONTENT_TYPE, "text/css; charset=utf-8")],
+            include_str!("../static/styles.css")
+        )
+    }))
+
+    // Static JavaScript
+    .route("/static/app.js", get(|| async {
+        (
+            [(CONTENT_TYPE, "text/javascript; charset=utf-8")],
+            include_str!("../static/app.js")
+        )
+    }));
 
     // Protected routes
     let protected = Router::new()
