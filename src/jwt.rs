@@ -59,4 +59,35 @@ impl JwtAuth {
             validation,
         }
     }
+    pub fn generate(
+    &self,
+    email: String,
+) -> jsonwebtoken::errors::Result<String> {
+
+    let now = get_current_timestamp();
+
+    let claims = Claims {
+        sub: email,
+        iat: now,
+        exp: now + SESSION_SECONDS,
+        iss: "portfolio".to_string(),
+    };
+
+    encode(
+        &Header::new(Algorithm::HS256),
+        &claims,
+        &self.encoding_key,
+    )
+}
+pub fn validate(
+    &self,
+    token: &str,
+) -> jsonwebtoken::errors::Result<Claims> {
+
+    decode::<Claims>(
+        token,
+        &self.decoding_key,
+        &self.validation,
+    ).map(|data| data.claims)
+}
 }
