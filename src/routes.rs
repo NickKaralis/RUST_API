@@ -7,7 +7,7 @@ use crate::handler::verify_email::{email_verification_page, verify_email};
 
 // Could use tower, will investiagte
 
-pub(crate) fn create_routes() -> Router { 
+pub(crate) fn create_routes(state: AppState) -> Router { 
     Router::new()
         // Base
         .route("/", get(index))
@@ -22,5 +22,5 @@ pub(crate) fn create_routes() -> Router {
         // Payment
         // .route("/payment/{id}", get(pages::payment_page).post(pages::verify_payment))
         // .route("/payment_success/{id}", get(pages::payment_success))
-        
+        .with_state(state)
 }
