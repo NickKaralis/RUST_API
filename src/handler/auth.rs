@@ -4,15 +4,14 @@ use axum::{
     http::{StatusCode, header::SET_COOKIE},
     response::{Html, IntoResponse, Redirect, Response},
 };
-
+use axum::Extension;
+use crate::jwt::Claims;
 use axum_extra::extract::cookie::CookieJar;
 
 use argon2::{
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
     Argon2,
 };
-use std::sync::Arc;
-use tokio::sync::Semaphore;
 use mongodb::bson::{doc, Document};
 use serde::Deserialize;
 
@@ -36,8 +35,17 @@ struct PasswordRecord {
 pub(crate) async fn login_page() -> Html<&'static str> { 
     Html(login_html)
 }
-pub(crate) async fn create_page() -> Html<&'static str> { Html(create_html)}
+pub(crate) async fn create_page(
+    State(state): State<AppState>,
+    Extension(claims): Extension<Claims>,
+) -> Response {
 
+    if claims.sub.as_str() != state.admin_email.as_ref() {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+
+    Html(create_html).into_response()
+}
     // let hash = users.find_one(doc! { "username": username }).projection(doc! { "password_hash": 1, "_id": 0 }).await?.map(|u| u.password_hash);
 
 
@@ -108,7 +116,7 @@ let session_token = match state.jwt.generate(email.to_owned()) {
 let secure = if state.secure_cookie { "; Secure"} else {""};
 
 let cookie = format!(
-    "session={session_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1800{secure}"
+    "session={session_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=7200{secure}"
 );    return ([(SET_COOKIE, cookie)], Redirect::to("/")).into_response()
 
     
@@ -117,16 +125,8 @@ let cookie = format!(
 
 pub(crate) async fn create_account(
     State(state): State<AppState>,
-    jar: CookieJar, 
+Extension(claims): Extension<Claims>,
     Form(payload): Form<LoginPayload>) -> Response { 
-    
-    // retrieve cookie: 
-    let token = match jar.get("session") { 
-        Some(cookie) => cookie.value(), 
-        None => return StatusCode::UNAUTHORIZED.into_response()};
-
-    let claims = match state.jwt.validate(token) { 
-        Ok(claims) => claims, Err(_) => return StatusCode::UNAUTHORIZED.into_response(), };
     
     if claims.sub.as_str() != state.admin_email.as_ref() { 
         return StatusCode::FORBIDDEN.into_response(); 

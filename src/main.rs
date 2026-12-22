@@ -3,6 +3,7 @@ mod jwt;
 mod db;
 mod state;
 mod handler;
+mod middleware;
 use tokio::net::TcpListener;
 
 use state::AppState;
