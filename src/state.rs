@@ -1,4 +1,5 @@
 use crate::jwt::JwtAuth;
+use argon2::{Argon2, password_hash::PasswordHasher};
 use mongodb::Database;
 use redis::aio::ConnectionManager;
 use std::sync::Arc;
@@ -13,6 +14,7 @@ pub(crate) struct AppState {
     pub(crate) origin: String,
     pub(crate) jwt: Arc<JwtAuth>,
     pub(crate) admin_email: Arc<str>,
+    pub(crate) dummy_password_hash: Arc<str>,
 }
 
 impl AppState {
@@ -30,7 +32,10 @@ impl AppState {
             .expect("ADMIN_EMAIL missing")
             .trim()
             .to_ascii_lowercase();
-
+        let dummy_password_hash = Argon2::default()
+            .hash_password(b"dummy-password-for-timing-protection")
+            .expect("Failed to generate dummy password hash")
+            .to_string();
         Self {
             db,
             password_slots: Arc::new(Semaphore::new(4)),
@@ -39,6 +44,7 @@ impl AppState {
             admin_email: Arc::from(admin_email),
             origin,
             redis,
+            dummy_password_hash: Arc::from(dummy_password_hash),
         }
     }
 }

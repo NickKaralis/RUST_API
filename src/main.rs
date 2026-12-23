@@ -3,13 +3,14 @@ mod error;
 mod handler;
 mod jwt;
 mod middleware;
+mod rate_limit;
 mod routes;
 mod session;
 mod state;
 
-use tokio::net::TcpListener;
-
 use state::AppState;
+use std::net::SocketAddr;
+use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() -> Result<(), std::io::Error> {
@@ -38,6 +39,13 @@ async fn main() -> Result<(), std::io::Error> {
 
     let app = routes::create_routes(state);
     println!("Server running");
-    axum::serve(listener, app).await.expect("Did not start");
+
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .expect("Did not start");
+
     Ok(())
 }

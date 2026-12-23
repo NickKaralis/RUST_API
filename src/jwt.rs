@@ -14,6 +14,9 @@ pub struct Claims {
     pub exp: u64,
     pub iss: String,
     pub jti: String,
+
+    #[serde(default)]
+    pub admin: bool,
 }
 pub struct JwtAuth {
     encoding_key: EncodingKey,
@@ -45,7 +48,11 @@ impl JwtAuth {
             validation,
         }
     }
-    pub fn generate(&self, email: String) -> jsonwebtoken::errors::Result<(String, Claims)> {
+    pub fn generate(
+        &self,
+        email: String,
+        admin: bool,
+    ) -> jsonwebtoken::errors::Result<(String, Claims)> {
         let now = get_current_timestamp();
 
         let claims = Claims {
@@ -54,6 +61,7 @@ impl JwtAuth {
             exp: now + SESSION_SECONDS,
             iss: "portfolio".to_string(),
             jti: Uuid::new_v4().to_string(),
+            admin,
         };
 
         let token = encode(&Header::new(Algorithm::HS256), &claims, &self.encoding_key)?;

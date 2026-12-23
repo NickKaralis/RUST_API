@@ -15,8 +15,11 @@ use serde::Deserialize;
 
 use crate::AppState;
 use crate::error::AppError;
-use crate::jwt::Claims;
+use crate::jwt::{Claims, SESSION_SECONDS};
+use crate::rate_limit;
 use crate::session;
+use axum::extract::ConnectInfo;
+use std::net::SocketAddr;
 
 const LOGIN_HTML: &str = include_str!("../../templates/login.html");
 const CREATE_HTML: &str = include_str!("../../templates/create.html");
@@ -30,6 +33,7 @@ pub(crate) struct LoginPayload {
 #[derive(Deserialize)]
 struct PasswordRecord {
     password_hash: String,
+    role: Option<String>,
 }
 
 pub(crate) async fn login_page() -> Html<&'static str> {
@@ -39,16 +43,16 @@ pub(crate) async fn create_page(
     State(state): State<AppState>,
     Extension(claims): Extension<Claims>,
 ) -> Response {
-    if claims.sub.as_str() != state.admin_email.as_ref() {
-        return StatusCode::FORBIDDEN.into_response();
+    if !claims.admin || claims.sub.as_str() != state.admin_email.as_ref() {
+        return AppError::Forbidden.into_response();
     }
-
     Html(CREATE_HTML).into_response()
 }
 // let hash = users.find_one(doc! { "username": username }).projection(doc! { "password_hash": 1, "_id": 0 }).await?.map(|u| u.password_hash);
 
 pub(crate) async fn login(
     State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
     Form(payload): Form<LoginPayload>,
 ) -> Response {
     // setupL:
@@ -65,6 +69,11 @@ pub(crate) async fn login(
     {
         return StatusCode::BAD_REQUEST.into_response();
     }
+
+    if let Err(error) = rate_limit::check_login(&state.redis, addr.ip(), email).await {
+        return error.into_response();
+    }
+
     let permit = match state.password_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
@@ -72,25 +81,43 @@ pub(crate) async fn login(
 
     let users = state.db.collection::<PasswordRecord>("users");
 
-    let user = match users
+    let (password_hash, is_admin, account_exists) = match users
         .find_one(doc! { "email_normalized": email })
-        .projection(doc! { "password_hash": 1, "_id": 0 })
+        .projection(doc! {
+            "password_hash": 1,
+            "role": 1,
+            "_id": 0
+        })
         .await
     {
-        Ok(Some(user)) => user,
-        Ok(None) => return StatusCode::UNAUTHORIZED.into_response(),
-        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        Ok(Some(user)) => {
+            let is_admin =
+                email == state.admin_email.as_ref() && user.role.as_deref() == Some("admin");
+
+            (
+                std::sync::Arc::<str>::from(user.password_hash),
+                is_admin,
+                true,
+            )
+        }
+
+        Ok(None) => (state.dummy_password_hash.clone(), false, false),
+
+        Err(_) => return AppError::InternalServerError.into_response(),
     };
-    // for failed query
+
     let password = payload.password;
 
     let allow_access = tokio::task::spawn_blocking(move || {
         let _permit = permit;
 
-        let argon2 = Argon2::default();
-
-        match PasswordHash::new(&user.password_hash) {
-            Ok(hash) => argon2.verify_password(password.as_bytes(), &hash).is_ok(),
+        match PasswordHash::new(password_hash.as_ref()) {
+            Ok(hash) => {
+                Argon2::default()
+                    .verify_password(password.as_bytes(), &hash)
+                    .is_ok()
+                    && account_exists
+            }
 
             Err(_) => false,
         }
@@ -105,7 +132,7 @@ pub(crate) async fn login(
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 
-    let (session_token, claims) = match state.jwt.generate(email.to_owned()) {
+    let (session_token, claims) = match state.jwt.generate(email.to_owned(), is_admin) {
         Ok(result) => result,
         Err(_) => {
             return AppError::InternalServerError.into_response();
@@ -115,9 +142,9 @@ pub(crate) async fn login(
         return error.into_response();
     }
     let secure = if state.secure_cookie { "; Secure" } else { "" };
-
-    let cookie =
-        format!("session={session_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=7200{secure}");
+    let cookie = format!(
+        "session={session_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_SECONDS}{secure}"
+    );
     return ([(SET_COOKIE, cookie)], Redirect::to("/")).into_response();
 }
 
@@ -126,18 +153,22 @@ pub(crate) async fn create_account(
     Extension(claims): Extension<Claims>,
     Form(payload): Form<LoginPayload>,
 ) -> Response {
-    if claims.sub.as_str() != state.admin_email.as_ref() {
-        return StatusCode::FORBIDDEN.into_response();
+    if !claims.admin || claims.sub.as_str() != state.admin_email.as_ref() {
+        return AppError::Forbidden.into_response();
     }
 
     let mut email = payload.email;
     email.make_ascii_lowercase();
     let email = email.trim();
+    if email == state.admin_email.as_ref() {
+        return AppError::Forbidden.into_response();
+    }
     if email.is_empty()
         || email.len() > 254
         || !email.contains('@')
         || payload.password.chars().count() < 15
         || payload.password.len() > 1024
+        || !email.is_ascii()
     {
         return StatusCode::BAD_REQUEST.into_response();
     }
@@ -165,9 +196,10 @@ pub(crate) async fn create_account(
     // Insert new account
     let result = users
         .insert_one(doc! {
-            "email_normalized": email,
-            "password_hash": password_hash,
-        })
+        "email_normalized": email,
+        "password_hash": password_hash,
+        "role": "user",
+        "created_at": mongodb::bson::DateTime::now(),})
         .await;
 
     // Return result
