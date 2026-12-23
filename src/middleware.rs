@@ -102,7 +102,7 @@ pub(crate) async fn security_headers(
 
     headers.insert(
         "referrer-policy",
-        HeaderValue::from_static("no-referrer"),
+        HeaderValue::from_static("same-origin"),
     );
 
     headers.insert(
