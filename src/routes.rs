@@ -1,5 +1,5 @@
 use axum::http::header::CONTENT_TYPE;
-use axum::{Router, middleware::from_fn_with_state, routing::get};
+use axum::{Router, middleware::from_fn_with_state, middleware::from_fn, routing::get};
 
 // Crate
 use crate::handler::auth;
@@ -8,6 +8,7 @@ use crate::handler::verification_success::verification_success;
 use crate::handler::verify_email::{email_verification_page, verify_email};
 use crate::middleware::require_login;
 use crate::middleware::require_same_origin;
+use crate::middleware::security_headers;
 use crate::state::AppState;
 use axum::extract::DefaultBodyLimit;
 
@@ -69,8 +70,13 @@ pub(crate) fn create_routes(state: AppState) -> Router {
         .route_layer(from_fn_with_state(state.clone(), require_login));
 
     // Combine routers and attach application state
+
     public
-        .merge(protected)
-        .layer(from_fn_with_state(state.clone(), require_same_origin))
-        .with_state(state)
+    .merge(protected)
+    .layer(from_fn_with_state(
+        state.clone(),
+        require_same_origin,
+    ))
+    .layer(from_fn(security_headers))
+    .with_state(state)
 }

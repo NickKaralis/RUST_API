@@ -5,12 +5,13 @@ use axum::{
     http::{StatusCode, header::SET_COOKIE},
     response::{Html, IntoResponse, Redirect, Response},
 };
-
+use std::time::Duration;
 use argon2::{
     Argon2,
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 use mongodb::bson::{Document, doc};
+use mongodb::error::{ErrorKind, WriteFailure};
 use serde::Deserialize;
 
 use crate::AppState;
@@ -88,6 +89,7 @@ pub(crate) async fn login(
             "role": 1,
             "_id": 0
         })
+        .max_time(Duration::from_secs(2))
         .await
     {
         Ok(Some(user)) => {
@@ -203,10 +205,19 @@ pub(crate) async fn create_account(
         .await;
 
     // Return result
-    match result {
-        Ok(_) => StatusCode::CREATED.into_response(),
-        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
-    }
+match result {
+    Ok(_) => StatusCode::CREATED.into_response(),
+
+    Err(error) => match error.kind.as_ref() {
+        ErrorKind::Write(WriteFailure::WriteError(write_error))
+            if write_error.code == 11000 =>
+        {
+            AppError::Conflict.into_response()
+        }
+
+        _ => AppError::InternalServerError.into_response(),
+    },
+}
 }
 
 pub(crate) async fn logout(

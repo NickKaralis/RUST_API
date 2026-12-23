@@ -47,15 +47,7 @@ pub(crate) async fn require_login(
     // Attach the authenticated identity
     request.extensions_mut().insert(claims);
 
-    // Continue to the protected handler
-    let mut response = next.run(request).await;
-
-    // Prevent caching of protected content
-    response
-        .headers_mut()
-        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
-
-    response
+    next.run(request).await
 }
 
 pub(crate) async fn require_same_origin(
@@ -83,4 +75,62 @@ pub(crate) async fn require_same_origin(
 
     // Continue processing the request
     next.run(request).await
+}
+
+pub(crate) async fn security_headers(
+    request: Request,
+    next: Next,
+) -> Response {
+    let is_static = matches!(
+        request.uri().path(),
+        "/static/styles.css" | "/static/app.js"
+    );
+
+    let mut response = next.run(request).await;
+
+    let headers = response.headers_mut();
+
+    headers.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
+
+    headers.insert(
+        "x-frame-options",
+        HeaderValue::from_static("DENY"),
+    );
+
+    headers.insert(
+        "referrer-policy",
+        HeaderValue::from_static("no-referrer"),
+    );
+
+    headers.insert(
+        "permissions-policy",
+        HeaderValue::from_static(
+            "camera=(), microphone=(), geolocation=()"
+        ),
+    );
+
+    headers.insert(
+        "content-security-policy",
+        HeaderValue::from_static(
+            "default-src 'self'; \
+             script-src 'self'; \
+             style-src 'self'; \
+             object-src 'none'; \
+             frame-ancestors 'none'; \
+             base-uri 'none'; \
+             form-action 'self'"
+        ),
+    );
+
+    if !is_static {
+        headers.insert(
+            CACHE_CONTROL,
+            HeaderValue::from_static("no-store"),
+        );
+    }
+
+    response
 }
