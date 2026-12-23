@@ -44,6 +44,7 @@ pub(crate) async fn require_login(
         }
         Err(error) => return error.into_response(),
     }
+
     // Attach the authenticated identity
     request.extensions_mut().insert(claims);
 
@@ -86,6 +87,14 @@ pub(crate) async fn security_headers(
         "/static/styles.css" | "/static/app.js"
     );
 
+    // Allow projects:
+    let is_wifi = matches!(
+        request.uri().path(),
+        "/projects/wifi"
+            | "/projects/wifi/"
+            | "/projects/wifi/index.html"
+    );
+
     let mut response = next.run(request).await;
 
     let headers = response.headers_mut();
@@ -112,17 +121,28 @@ pub(crate) async fn security_headers(
         ),
     );
 
+    // Apply project-specific Content Security Policy
+    let csp = if is_wifi {
+        "default-src 'self'; \
+         script-src 'self'; \
+         style-src 'self' 'sha256-cmgwZQg3NLJDQfFCaGMRH6mwllvCfUHbQVTXQsAWHlo='; \
+         object-src 'none'; \
+         frame-ancestors 'none'; \
+         base-uri 'none'; \
+         form-action 'self'"
+    } else {
+        "default-src 'self'; \
+         script-src 'self'; \
+         style-src 'self'; \
+         object-src 'none'; \
+         frame-ancestors 'none'; \
+         base-uri 'none'; \
+         form-action 'self'"
+    };
+
     headers.insert(
         "content-security-policy",
-        HeaderValue::from_static(
-            "default-src 'self'; \
-             script-src 'self'; \
-             style-src 'self'; \
-             object-src 'none'; \
-             frame-ancestors 'none'; \
-             base-uri 'none'; \
-             form-action 'self'"
-        ),
+        HeaderValue::from_static(csp),
     );
 
     if !is_static {

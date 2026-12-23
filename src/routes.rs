@@ -1,6 +1,6 @@
 use axum::http::header::CONTENT_TYPE;
 use axum::{Router, middleware::from_fn_with_state, middleware::from_fn, routing::get};
-
+use tower_http::services::ServeDir;
 // Crate
 use crate::handler::auth;
 use crate::handler::index::home;
@@ -46,6 +46,11 @@ pub(crate) fn create_routes(state: AppState) -> Router {
 
     // Protected routes
     let protected = Router::new()
+        // Hosted applications
+        .nest_service(
+        "/projects/wifi",
+        ServeDir::new("static/projects/wifi"), )
+        
         // Base
         .route("/", get(home))
         // .route("/admin_dash", get(pages::admin_dashboard).post(pages::admin_alterations))
@@ -68,6 +73,9 @@ pub(crate) fn create_routes(state: AppState) -> Router {
         // .route("/payment_success/{id}", get(pages::payment_success))
         // Authentication middleware
         .route_layer(from_fn_with_state(state.clone(), require_login));
+
+        // PROJECTS: 
+
 
     // Combine routers and attach application state
 
