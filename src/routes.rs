@@ -47,9 +47,13 @@ pub(crate) fn create_routes(state: AppState) -> Router {
     // Protected routes
     let protected = Router::new()
         // Hosted applications
-        .nest_service(
-        "/projects/wifi",
-        ServeDir::new("static/projects/wifi"), )
+        .nest_service("/projects/wifi", ServeDir::new("static/projects/wifi"), )
+// SVM dashboard
+        .nest_service("/projects/svm",ServeDir::new("static/projects/svm"),)
+
+        // SVM evaluation controls
+        .route("/api/svm/control",get(crate::handler::svm::control),)
+        .route("/api/svm/run",axum::routing::post(crate::handler::svm::run),)
         
         // Base
         .route("/", get(home))

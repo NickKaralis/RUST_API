@@ -41,11 +41,20 @@
 
         <section class="page-heading">
 
-            <h1>Welcome back.</h1>
+            <h1>My projects!</h1>
 
             <p class="description">
-                Explore my software projects, applications and 
-                interactive technical demonstrations.
+                Explore my software projects. <br><br>
+
+                About this website: 
+                This website was written with Axum in rust. It uses a mongodb database and a redis cache for short memory operations. 
+                This website is running off of a Dell R730 with an ubuntu linux kernel. I am using a docker swarm to run this website. 
+                <br><br>
+                Feel free to load test those or even scrape them. My rate limiting is on! <br>
+                <br> Please view the privacy policy for conditions of use. Please do not share login details. This is prohibited. Some cookies are used. <br><br>
+
+
+                Have fun exploring projects! Please read description before use!
             </p>
 
         </section>
@@ -65,19 +74,22 @@
                     <h2>Support Vector Machine</h2>
 
                     <p>
-                        An interactive machine learning application
-                        exploring supervised classification using
-                        Support Vector Machines.
+                        I have written a Support Vector Machine in assembly using a modified MARS compiler and MIPS. I use this as a classifier head on a VGG CNN, ive trained it on ResNet in particular. 
+                        It has hit the classification benchmarks on image classification on pathmnist when used as a classification head, given of course, NN architecture and a very small tradeoff compared to other NN based methodologies. 
+                        Alone, it uses 12%% my CPU, 2020 Mac M1 chip with 8 core cpu at minimum workers, training and classifying  12 million images in sub 2 minutes, with a classification head training and classification twice. 
+                        I use a python script to evaluate it for simplicity, but all function logic is written directly in MIPS assembly (and some LC-3)
+
                     </p>
 
                     <p>
-                        The project demonstrates the relationship
-                        between training data, model parameters,
-                        decision boundaries and classification
-                        performance on unseen observations.
+                        This project was built to optimise CPU usage. CPU's are not the bottle neck with classification AI. GPU is. Thus CPU's are cheap(er). 
+                        The idea: If GPU is bottleneck, writing a RBF and Linear kernel SVM in assembly accomplishes 2 things: Maximising CPU, removing GPU bottlenecks.
+                        And it can be directly embedded into devices, being written so low level. It is somewhat optimised on the linear kernel for efficiency. Please note, it has not been tested
+                        against sklearn / pytorch aside from pretrained classification heads on CNN's. writing in C++ will still be just as optimal if not better, given modern C++ compiler speed and efficiency.
+                        This was a proof of concept.
                     </p>
 
-                    <a href="/projects/svm" class="button">
+                    <a href="/projects/svm/" class="button">
                         Open project
                     </a>
 
@@ -166,15 +178,14 @@
 
         </section>
 
-        <!-- Account administration -->
 
-        <section class="administration-section">
 
-            <h2 class="section-heading">Administration</h2>
+
+
 
             <!-- ADMIN_SECTION -->
-             
-        </section>
+
+
 
     </main>
 
