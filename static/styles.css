@@ -342,3 +342,20 @@ a:focus-visible {
         font-size: 28px;
     }
 }
+/* Dashboard sections */
+
+.projects-section {
+    margin-bottom: 48px;
+}
+
+.section-heading {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.4px;
+    margin-bottom: 20px;
+}
+
+.administration-section {
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+}

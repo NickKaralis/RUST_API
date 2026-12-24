@@ -22,6 +22,7 @@
             <div class="nav-links">
                 <a href="/" aria-current="page">Home</a>
                 <a href="/create">Create account</a>
+
                 <form action="/logout" method="post">
                     <button type="submit" class="button">
                         Sign out
@@ -35,32 +36,160 @@
 
     <main class="page-container">
 
+        <!-- Introduction -->
+
         <section class="page-heading">
 
             <h1>Welcome back.</h1>
 
             <p class="description">
-                Manage your workspace.
+                Explore my software projects, applications and 
+                interactive technical demonstrations.
             </p>
 
         </section>
 
-        <section class="dashboard-grid">
+        <!-- Projects -->
 
-            <article class="dashboard-card">
+        <section class="projects-section">
 
-                <h2>User management</h2>
+            <h2 class="section-heading">Projects</h2>
 
-                <p>
-                    Create new accounts and manage access to the platform.
-                    Administrator access required.
-                </p>
+            <div class="dashboard-grid">
 
-                <a href="/create" class="button">
-                    Create account
-                </a>
+                <!-- Support Vector Machine -->
 
-            </article>
+                <article class="dashboard-card">
+
+                    <h2>Support Vector Machine</h2>
+
+                    <p>
+                        An interactive machine learning application
+                        exploring supervised classification using
+                        Support Vector Machines.
+                    </p>
+
+                    <p>
+                        The project demonstrates the relationship
+                        between training data, model parameters,
+                        decision boundaries and classification
+                        performance on unseen observations.
+                    </p>
+
+                    <a href="/projects/svm" class="button">
+                        Open project
+                    </a>
+
+                </article>
+
+                <!-- Production Website -->
+
+                <article class="dashboard-card">
+
+                    <h2>Production Website</h2>
+
+                    <p>
+                        A full-stack web application demonstrating
+                        the design, development and deployment
+                        of a production-oriented software system.
+                    </p>
+
+                    <p>
+                        Explore application architecture, database
+                        integration, backend services and the
+                        interaction between client-side interfaces
+                        and server-side functionality.
+                    </p>
+
+                    <a href="/projects/production" class="button">
+                        Open project
+                    </a>
+
+                </article>
+
+                <!-- Wi-Fi Planner -->
+
+                <article class="dashboard-card">
+
+                    <h2>3D Wi-Fi Network Planner</h2>
+
+                    <p>
+                        An interactive wireless network planning
+                        application designed to simulate access
+                        point placement and wireless signal
+                        propagation within physical environments.
+                    </p>
+
+                    <p>
+                        Import floor plans, detect structural
+                        boundaries, configure wall materials
+                        and compare access point models.
+                        Visualise estimated wireless coverage
+                        through real-time heatmaps and client
+                        simulations.
+                    </p>
+
+                    <a href="/projects/wifi/" class="button">
+                        Open project
+                    </a>
+
+                </article>
+
+                <!-- Audio Converter -->
+
+                <article class="dashboard-card">
+
+                    <h2>YouTube to MP3 Converter</h2>
+
+                    <p>
+                        A media processing application exploring
+                        automated audio extraction, format
+                        conversion and file handling for
+                        authorised media.
+                    </p>
+
+                    <p>
+                        The project focuses on backend processing
+                        workflows, input validation, resource
+                        management and file delivery through
+                        a web-based interface.
+                    </p>
+
+                    <a href="/projects/youtube-mp3" class="button">
+                        Open project
+                    </a>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- Account administration -->
+
+        <section class="administration-section">
+
+            <h2 class="section-heading">Administration</h2>
+
+            <div class="dashboard-grid">
+
+                <article class="dashboard-card">
+
+                    <h2>User management</h2>
+
+                    <p>
+                        Create new accounts and manage access
+                        to the platform.
+                        Administrator access required.
+                    </p>
+
+                    <a href="/create" class="button">
+                        Create account
+                    </a>
+
+                </article>
+
+            </div>
 
         </section>
 
