@@ -124,20 +124,21 @@ pub(crate) async fn security_headers(
     // Apply project-specific Content Security Policy
     let csp = if is_wifi {
         "default-src 'self'; \
-         script-src 'self'; \
-         style-src 'self' 'sha256-cmgwZQg3NLJDQfFCaGMRH6mwllvCfUHbQVTXQsAWHlo='; \
-         object-src 'none'; \
-         frame-ancestors 'none'; \
-         base-uri 'none'; \
-         form-action 'self'"
+        script-src 'self'; \
+        style-src 'self'; \
+        img-src 'self' data:; \
+        object-src 'none'; \
+        frame-ancestors 'none'; \
+        base-uri 'none'; \
+        form-action 'self'"
     } else {
         "default-src 'self'; \
-         script-src 'self'; \
-         style-src 'self'; \
-         object-src 'none'; \
-         frame-ancestors 'none'; \
-         base-uri 'none'; \
-         form-action 'self'"
+        script-src 'self'; \
+        style-src 'self'; \
+        object-src 'none'; \
+        frame-ancestors 'none'; \
+        base-uri 'none'; \
+        form-action 'self'"
     };
 
     headers.insert(
